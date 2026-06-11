@@ -502,6 +502,7 @@ function clearRecords(){
 /* ============================================================
    ADMIN
 ============================================================ */
+const ADMIN_PASS = "smo2025";   // 🔑 เปลี่ยนรหัสนี้ก่อนใช้จริง
 let adminUnlocked=false;
 let sortKey='ts', sortDir=-1;
 
@@ -512,7 +513,10 @@ function renderAdmin(){
     root.innerHTML=`<div class="admin gate">
       <div class="lock">🔒</div>
       <h2 style="font-family:var(--display)">Admin Access</h2>
-      <p class="admin-sub">หน้านี้สำหรับพี่สโมเท่านั้น เข้าผ่านลิงก์ลับเท่านั้นนะ</p>
+      <p class="admin-sub">ใส่รหัสผ่านสำหรับพี่สโมเท่านั้น</p>
+      <div class="field"><input id="passInput" type="password" placeholder="passcode" onkeydown="if(event.key==='Enter')tryUnlock()"></div>
+      <button class="btn" onclick="tryUnlock()">เข้าสู่ระบบ</button>
+      <p class="err" id="passErr">รหัสไม่ถูกต้อง</p>
       <p style="margin-top:18px"><a href="#" onclick="go('welcome');return false" style="color:var(--muted)">← กลับหน้าฟอร์ม</a></p>
     </div>`; return;
   }
@@ -568,7 +572,7 @@ function renderAdmin(){
 
   root.innerHTML=`<div class="admin">
     <h2>📡 SMO Dashboard</h2>
-    <p class="admin-sub">คำตอบของน้องๆ ทั้งหมด — เห็นเฉพาะพี่สโมที่เข้าผ่านลิงก์ลับ</p>
+    <p class="admin-sub">คำตอบของน้องๆ ทั้งหมด — เห็นเฉพาะพี่สโมที่มีรหัสผ่าน</p>
     <div class="toolbar">
       <span class="pill" onclick="exportCSV()">⬇️ Export CSV</span>
       <span class="pill" onclick="renderAdmin()">🔄 Refresh</span>
@@ -578,6 +582,10 @@ function renderAdmin(){
     ${stats}${rows}</div>`;
 }
 function setSort(k){ if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=1;} renderAdmin(); }
+function tryUnlock(){
+  if(document.getElementById('passInput').value===ADMIN_PASS){ adminUnlocked=true; renderAdmin(); }
+  else document.getElementById('passErr').classList.add('show');
+}
 function listOf(arr){ if(!arr) return '-'; if(!Array.isArray(arr)) arr=[arr]; return arr.length?arr.map(esc).join(', '):'-'; }
 function fmtTime(iso){ const d=new Date(iso); return d.toLocaleString('th-TH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -601,27 +609,19 @@ function exportCSV(){
 function j(a){ if(!a) return ''; if(!Array.isArray(a)) a=[a]; return a.join(' | '); }
 
 /* ============================================================
-   NAV  +  ADMIN ROUTE DETECTION
-   ----------------------------------------------------------
-   เข้าหน้า admin ได้ 2 ทาง (origin เดียวกัน → เห็นข้อมูลชุดเดียวกัน):
-     1) ต่อท้าย URL ด้วย ?password     →  /SMO.html?password   ← ที่นายท่านเลือก
-     2) วางไฟล์ในโฟลเดอร์ /password/   →  /password/SMO.html   ← bonus เผื่ออยากใช้
+   NAV
 ============================================================ */
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0,0);
+  if(id==='admin'){ location.hash='admin'; } else if(location.hash==='#admin'){ history.replaceState(null,'',location.pathname); }
 }
-function isAdminRoute(){
-  return /(^|[?&])password($|[=&])/i.test(location.search)   // ?password
-      || /\/password(\/|$)/i.test(location.pathname);        // /password/...
-}
-function checkRoute(){
-  if(isAdminRoute()){ adminUnlocked = true; openAdmin(); }
-}
+function checkHash(){ if(location.hash==='#admin'){ openAdmin(); } }
 
 renderQuestions();
-checkRoute();
+checkHash();
+window.addEventListener('hashchange',()=>{ if(location.hash==='#admin') openAdmin(); });
 </script>
 </body>
 </html>
