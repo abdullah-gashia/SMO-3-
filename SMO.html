@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Orbit 🌌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070612;
+    --bg2:#0d0a26;
+    --ink:#f4f1ff;
+    --muted:#a39fc7;
+    --line:rgba(255,255,255,.10);
+    --card:rgba(255,255,255,.035);
+    --gold:#ffd66b;
+    --pink:#ff9ece;
+    --mars:#e5634d;
+    --supernova:#ffd66b;
+    --polaris:#7fd99a;
+    --venus:#ff9ece;
+    --saturn:#d9b26a;
+    --radius:18px;
+    --display:'Chakra Petch',sans-serif;
+    --body:'IBM Plex Sans Thai',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.55;
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- cosmic background ---------- */
+  .space{position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 600px at 80% -10%, rgba(255,158,206,.18), transparent 60%),
+      radial-gradient(1100px 700px at 10% 110%, rgba(127,150,255,.20), transparent 55%),
+      radial-gradient(700px 700px at 50% 50%, rgba(255,214,107,.05), transparent 70%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+  }
+  .stars{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 80%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 60%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.5px 1.5px at 85% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 12% 75%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 65%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 33% 90%, #fff, transparent),
+      radial-gradient(2px 2px at 65% 45%, rgba(255,214,107,.9), transparent);
+    background-repeat:repeat;background-size:600px 600px;
+    animation:drift 120s linear infinite;
+  }
+  .stars::after{content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1px 1px at 25% 25%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 75% 55%, rgba(255,158,206,.6), transparent),
+      radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,.4), transparent);
+    background-size:400px 400px;animation:twinkle 5s ease-in-out infinite alternate;}
+  @keyframes drift{to{background-position:600px 600px}}
+  @keyframes twinkle{from{opacity:.3}to{opacity:.9}}
+
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  .screen{display:none;animation:fade .6s ease both}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- welcome ---------- */
+  .welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
+  .kicker{font-family:var(--display);letter-spacing:.35em;text-transform:uppercase;
+    font-size:.72rem;color:var(--gold);margin-bottom:18px}
+  h1.title{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,9vw,4.6rem);
+    line-height:.98;letter-spacing:-.01em;
+    background:linear-gradient(120deg,#fff 20%,var(--pink) 60%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+  .planetline{font-size:1.6rem;letter-spacing:.5em;margin:18px 0 26px}
+  .lead{color:var(--muted);font-size:1.02rem;max-width:560px;margin-bottom:14px}
+  .lead.en{color:#cfcbe9}
+  .divider{height:1px;background:var(--line);margin:30px 0;max-width:560px}
+
+  .btn{font-family:var(--display);font-weight:600;font-size:1rem;border:none;cursor:pointer;
+    padding:15px 34px;border-radius:100px;color:#1a1330;
+    background:linear-gradient(120deg,var(--gold),var(--pink));
+    box-shadow:0 10px 40px -10px rgba(255,158,206,.6);transition:transform .2s, box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 50px -12px rgba(255,158,206,.8)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ---------- form ---------- */
+  .formhead{padding:46px 0 10px}
+  .section-tag{font-family:var(--display);letter-spacing:.25em;font-size:.7rem;
+    text-transform:uppercase;color:var(--pink)}
+  .section-title{font-family:var(--display);font-size:1.5rem;font-weight:600;margin:6px 0 2px}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 22px 18px;margin:16px 0;backdrop-filter:blur(6px)}
+  .q .qnum{font-family:var(--display);color:var(--gold);font-size:.82rem;letter-spacing:.1em}
+  .q .qtitle{font-weight:600;font-size:1.06rem;margin:2px 0 4px}
+  .q .qhint{color:var(--muted);font-size:.84rem;margin-bottom:14px}
+  .counter{float:right;font-family:var(--display);font-size:.78rem;color:var(--muted);
+    background:rgba(255,255,255,.05);border:1px solid var(--line);padding:2px 10px;border-radius:100px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{position:relative;display:flex;align-items:center;gap:12px;cursor:pointer;
+    padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    background:rgba(255,255,255,.02);transition:.18s;user-select:none}
+  .opt:hover{border-color:rgba(255,214,107,.5);background:rgba(255,214,107,.05)}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .mark{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid var(--muted);
+    display:grid;place-items:center;transition:.18s}
+  .opt.radio .mark{border-radius:50%}
+  .opt input:checked ~ .mark{background:linear-gradient(120deg,var(--gold),var(--pink));border-color:transparent}
+  .mark svg{opacity:0;transition:.15s}
+  .opt input:checked ~ .mark svg{opacity:1}
+  .opt input:checked ~ .label{color:#fff}
+  .opt:has(input:checked){border-color:var(--gold);background:rgba(255,214,107,.08)}
+  .opt.locked{opacity:.4;cursor:not-allowed}
+  .label{font-size:.96rem;color:var(--ink)}
+  .label small{display:block;color:var(--muted);font-size:.8rem;margin-top:1px}
+
+  .field{margin:14px 0}
+  .field label{display:block;font-weight:500;margin-bottom:7px;font-size:.95rem}
+  .field input, .field textarea{width:100%;font-family:var(--body);font-size:.98rem;color:var(--ink);
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:13px 15px;outline:none;transition:.18s}
+  .field input:focus, .field textarea:focus{border-color:var(--gold);background:rgba(255,214,107,.05)}
+  .field textarea{resize:vertical;min-height:90px}
+
+  .err{display:none;color:#ff9b9b;font-size:.82rem;margin-top:8px}
+  .err.show{display:block}
+  .submitbar{margin:30px 0 70px;display:flex;justify-content:center}
+
+  /* ---------- result ---------- */
+  .result{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:70px 0;text-align:center}
+  .planet{width:160px;height:160px;border-radius:50%;margin:0 auto 26px;position:relative;
+    display:grid;place-items:center;font-size:4rem;
+    animation:pop .8s cubic-bezier(.22,1.2,.36,1) both, float 5s ease-in-out infinite}
+  @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .planet::after{content:"";position:absolute;inset:-16px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.15);animation:spin 16s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .res-tag{font-family:var(--display);letter-spacing:.3em;text-transform:uppercase;font-size:.74rem;color:var(--muted)}
+  .res-house{font-family:var(--display);font-size:clamp(2.4rem,8vw,3.6rem);font-weight:700;margin:4px 0 6px}
+  .res-desc{color:var(--muted);max-width:480px;margin:0 auto 30px}
+  .bars{max-width:440px;margin:0 auto;text-align:left;display:flex;flex-direction:column;gap:11px}
+  .bar-row{display:flex;align-items:center;gap:12px}
+  .bar-name{font-family:var(--display);font-size:.82rem;width:90px;flex:none}
+  .bar-track{flex:1;height:9px;border-radius:100px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar-fill{height:100%;border-radius:100px;width:0;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+  .bar-val{font-family:var(--display);font-size:.8rem;width:34px;text-align:right;color:var(--muted)}
+  .res-note{margin-top:34px;color:var(--muted);font-size:.9rem}
+
+  /* ---------- admin ---------- */
+  .admin{padding:50px 0 90px}
+  .admin h2{font-family:var(--display);font-size:1.8rem;font-weight:700}
+  .admin-sub{color:var(--muted);margin-bottom:22px;font-size:.92rem}
+  .gate{max-width:380px;margin:14vh auto;text-align:center}
+  .gate .lock{font-size:2.5rem;margin-bottom:10px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .pill{font-family:var(--display);font-size:.8rem;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);padding:9px 16px;border-radius:100px;cursor:pointer;color:var(--ink);transition:.18s}
+  .pill:hover{border-color:var(--gold);color:var(--gold)}
+  .pill.danger:hover{border-color:#ff9b9b;color:#ff9b9b}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat .n{font-family:var(--display);font-size:1.5rem;font-weight:700}
+  .stat .l{font-size:.78rem;color:var(--muted)}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:760px}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+  th{font-family:var(--display);font-size:.74rem;letter-spacing:.05em;color:var(--muted);
+    text-transform:uppercase;position:sticky;top:0;background:#100d28;cursor:pointer}
+  tr:hover td{background:rgba(255,255,255,.025)}
+  .chip{font-family:var(--display);font-size:.74rem;padding:3px 10px;border-radius:100px;color:#1a1330;font-weight:600}
+  .ans{color:var(--muted);font-size:.78rem;white-space:normal;max-width:230px;line-height:1.4}
+  .empty{text-align:center;color:var(--muted);padding:50px}
+  .topnav{position:fixed;top:14px;right:16px;z-index:10}
+  .footer-q{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 0 60px;letter-spacing:.05em}
+  @media(max-width:560px){.bar-name{width:74px}}
+</style>
+</head>
+<body>
+<div class="space"></div>
+<div class="stars"></div>
+
+<!-- ============ WELCOME ============ -->
+<section class="screen active" id="welcome">
+  <div class="wrap welcome">
+    <div class="kicker">Student Affairs · House Sorting</div>
+    <h1 class="title">Find Your<br>Orbit</h1>
+    <div class="planetline">🏅 🌟 🌿 💗 🪐</div>
+    <p class="lead en">Welcome to our universe! ✨ This form helps you find the house that best matches your personality, interests, and energy — a space to connect with friends, seniors, and a community that feels like home. There are no right or wrong answers. Just be yourself.</p>
+    <div class="divider"></div>
+    <p class="lead">ยินดีต้อนรับเข้าสู่จักรวาลของพวกเรา ✨ แบบฟอร์มนี้จะช่วยให้น้องๆ ได้อยู่ในบ้านที่เข้ากับ personality ความสนใจ และ energy ของตัวเองมากที่สุด เพื่อให้เจอเพื่อน พี่ และ community ที่สบายใจที่สุด 💫 ไม่มีคำตอบถูกหรือผิด ตอบตามความเป็นตัวเองได้เลยนะ 🌷</p>
+    <div style="margin-top:34px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" onclick="go('form')">เริ่มเลย · Begin →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORM ============ -->
+<section class="screen" id="form">
+  <div class="wrap">
+    <div class="formhead">
+      <div class="section-tag">Section 1</div>
+      <div class="section-title">About You · ข้อมูลของน้อง</div>
+    </div>
+    <div class="q">
+      <div class="field"><label>Full name (ชื่อ-นามสกุล) *</label><input id="f_name" type="text" placeholder="ชื่อ นามสกุล"></div>
+      <div class="field"><label>Nickname (ชื่อเล่น) *</label><input id="f_nick" type="text" placeholder="ชื่อเล่น"></div>
+      <div class="field"><label>Major (สาขา)</label><input id="f_major" type="text" placeholder="สาขาวิชา"></div>
+      <div class="field"><label>Instagram (IG)</label><input id="f_ig" type="text" placeholder="@username"></div>
+      <div class="field"><label>Phone number (เบอร์โทร)</label><input id="f_phone" type="text" placeholder="0XX-XXX-XXXX"></div>
+    </div>
+
+    <div class="formhead">
+      <div class="section-tag">Section 2 · Your Vibe 🌙</div>
+      <div class="section-title">ความสนใจและบุคลิกภาพ</div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="err" id="formErr">⚠️ กรุณากรอกชื่อ–นามสกุล, ชื่อเล่น และตอบทุกข้อที่มี * ให้ครบนะ</div>
+    <div class="submitbar">
+      <button class="btn" onclick="submitForm()">ส่งคำตอบ · Find my house ✨</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section class="screen" id="result">
+  <div class="wrap result" id="resultInner"></div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section class="screen" id="admin">
+  <div class="wrap" id="adminInner"></div>
+</section>
+
+<div class="topnav"></div>
+
+<script>
+/* ============================================================
+   HOUSE META
+============================================================ */
+const HOUSES = {
+  mars:      {name:"Mars",      emoji:"🏅", color:"var(--mars)",      hex:"#e5634d", tag:"Sport · Outdoor · Energetic", desc:"สายกีฬา ลุย ท้าทาย พลังงานล้นเหลือ ชอบกิจกรรม outdoor และการแข่งขัน"},
+  supernova: {name:"Supernova", emoji:"🌟", color:"var(--supernova)", hex:"#ffd66b", tag:"Performance · Stage · Content", desc:"สาย performance เต้น ร้องเพลง ขึ้นเวที ทำคอนเทนต์ เกิดมาเพื่อเปล่งประกาย"},
+  polaris:   {name:"Polaris",   emoji:"🌿", color:"var(--polaris)",   hex:"#7fd99a", tag:"Lifestyle · Healing · Deep talk", desc:"สายฮีลใจ คาเฟ่ หนังสือ deep talk ใจดี ดูแลเพื่อน อบอุ่นเหมือนบ้าน"},
+  venus:     {name:"Venus",     emoji:"💗", color:"var(--venus)",     hex:"#ff9ece", tag:"K-pop · Novels · Aesthetic", desc:"สาย K-pop ซีรีส์ นิยาย aesthetic ละมุน มีโลกส่วนตัวที่สวยงาม"},
+  saturn:    {name:"Saturn",    emoji:"🪐", color:"var(--saturn)",    hex:"#d9b26a", tag:"Game · Boardgame · Strategy", desc:"สายเกม บอร์ดเกม วางแผน กลยุทธ์ ชอบคิด และเก่งงานเบื้องหลัง"},
+};
+const HOUSE_KEYS = Object.keys(HOUSES);
+
+/* ============================================================
+   QUESTIONS + SCORING  (points per option, keyed by house)
+============================================================ */
+const QUESTIONS = [
+  { id:"q6", type:"checkbox", max:3, num:"ข้อ 6 · Q6",
+    title:"วันว่างในฝันของคุณคืออะไร?", hint:"What is your ideal day off? — เลือกได้ไม่เกิน 3",
+    options:[
+      {v:"Going to cafe",      th:"ไปคาเฟ่",                 score:{polaris:2}},
+      {v:"Playing sports",     th:"เล่นกีฬา",                score:{mars:2}},
+      {v:"Playing game",       th:"เล่นเกมกับเพื่อน",         score:{saturn:2}},
+      {v:"Watching movie or series", th:"ดูหนัง ซีรีส์",      score:{venus:2}},
+      {v:"Reading books",      th:"อ่านหนังสือ ฟัง podcast",  score:{polaris:2}},
+      {v:"Dance, Sing a song", th:"เต้น ร้องเพลง",            score:{supernova:2}},
+      {v:"Creating content",   th:"ถ่ายรูป เต้น TikTok content", score:{supernova:2}},
+      {v:"Rest",               th:"นอนพักเงียบๆ",            score:{polaris:2}},
+      {v:"Going to concert, Event", th:"ไปคอนเสิร์ต งานอีเวนต์", score:{supernova:2, venus:1}},
+      {v:"Play board games",   th:"เล่นบอร์ดเกม",            score:{saturn:2}},
+    ]},
+  { id:"q7", type:"radio", max:1, num:"ข้อ 7 · Q7",
+    title:"ถ้าอยู่ในงานกิจกรรม คุณมักเป็นคนแบบไหน?", hint:"At events — เลือก 1 ข้อ",
+    options:[
+      {v:"The one who takes the stage", th:"คนขึ้นเวที",       score:{supernova:3}},
+      {v:"The organizer behind the scenes", th:"คนจัดระบบเบื้องหลัง", score:{saturn:3}},
+      {v:"The conversation starter", th:"คนชวนเพื่อนคุย",      score:{mars:2}},
+      {v:"The one who takes care of friends", th:"คนดูแลเพื่อน", score:{polaris:3}},
+      {v:"The most active participant", th:"คนเล่นกิจกรรมเต็มที่", score:{mars:3}},
+      {v:"The one who takes photos", th:"คนคอยถ่ายรูปเก็บโมเมนต์", score:{supernova:2}},
+      {v:"The quiet supporter", th:"คนเงียบๆ แต่พร้อมซัพพอร์ต", score:{polaris:3}},
+    ]},
+  { id:"q8", type:"checkbox", max:3, num:"ข้อ 8 · Q8",
+    title:"เพื่อนมักบอกว่าคุณเป็นคน…", hint:"Your friends always say you are… — เลือก 3 ข้อ",
+    options:[
+      {v:"Energetic",   th:"พลังงานล้น",   score:{mars:2, supernova:1}},
+      {v:"Calm",        th:"ใจเย็น",        score:{polaris:2}},
+      {v:"Funny",       th:"ตลก",          score:{mars:1, supernova:1}},
+      {v:"Thoughtful",  th:"คิดเยอะ ใส่ใจ", score:{polaris:2, venus:2, saturn:1}},
+      {v:"Competitive", th:"ชอบแข่งขัน",    score:{mars:2}},
+      {v:"Supportive",  th:"คอยซัพพอร์ต",   score:{polaris:2}},
+      {v:"Introvert",   th:"เก็บตัว",       score:{saturn:2}},
+      {v:"Extrovert",   th:"เข้าสังคมเก่ง", score:{mars:1, supernova:2}},
+      {v:"Chill",       th:"ชิลล์ๆ",        score:{polaris:2, venus:2}},
+    ]},
+  { id:"q9", type:"checkbox", max:2, num:"ข้อ 9 · Q9",
+    title:"เวลารู้สึกเหนื่อยหรือเครียด คุณมัก…", hint:"When tired or stressed — เลือก 2 ข้อ",
+    options:[
+      {v:"Go out and join activities", th:"ออกไปทำกิจกรรม", score:{mars:2}},
+      {v:"Listen to music",  th:"ฟังเพลง",            score:{supernova:2, venus:2}},
+      {v:"Play game",        th:"เล่นเกม",            score:{saturn:2}},
+      {v:"Talk with friends", th:"คุยกับเพื่อน",       score:{polaris:2}},
+      {v:"Spend time alone quietly", th:"อยู่คนเดียวเงียบๆ", score:{saturn:2}},
+      {v:"Read novels or watch series", th:"อ่านนิยาย ดูซีรีส์", score:{venus:2}},
+      {v:"Go to a cafe or take a walk", th:"ไปคาเฟ่ เดินเล่น", score:{polaris:2}},
+      {v:"Play sports",      th:"เล่นกีฬา",           score:{mars:2}},
+    ]},
+  { id:"q10", type:"radio", max:1, num:"ข้อ 10 · Q10", weight:5,
+    title:"บ้านไหนที่คุณรู้สึกว่า \u201cตรงกับตัวเองที่สุด\u201d", hint:"Which house represents you most? (+5)",
+    options:[
+      {v:"🏅 outdoor challenge energetic", th:"สายชอบเล่นกีฬา", score:{mars:5}},
+      {v:"💃 performance เต้น ร้องเพลง stage content", th:"สาย performance", score:{supernova:5}},
+      {v:"🧺 lifestyle healing picnic cafe deep talk", th:"สาย lifestyle healing", score:{polaris:5}},
+      {v:"🎹 K-pop fandom นิยาย aesthetic", th:"สาย K-pop / aesthetic", score:{venus:5}},
+      {v:"🎮 board game e-sport strategy", th:"สายเกม / strategy", score:{saturn:5}},
+    ]},
+  { id:"q11", type:"radio", max:1, num:"ข้อ 11 · Q11", weight:10,
+    title:"อันดับที่หนึ่ง ที่อยากเข้ามากที่สุด", hint:"Your #1 most-wanted house (+10)",
+    options:[
+      {v:"🏅 outdoor challenge energetic", th:"สายชอบเล่นกีฬา", score:{mars:10}},
+      {v:"💃 performance เต้น ร้องเพลง stage content", th:"สาย performance", score:{supernova:10}},
+      {v:"🧺 lifestyle healing picnic cafe deep talk", th:"สาย lifestyle healing", score:{polaris:10}},
+      {v:"🎹 K-pop fandom นิยาย aesthetic", th:"สาย K-pop / aesthetic", score:{venus:10}},
+      {v:"🎮 board game e-sport strategy", th:"สายเกม / strategy", score:{saturn:10}},
+    ]},
+  // ---- non-scoring extra questions ----
+  { id:"q14", type:"radio", max:1, num:"ข้อ 14 · Q14", noscore:true, optional:true,
+    title:"คุณอยากเจอเพื่อนแบบไหนในมหาลัย?", hint:"What kind of friends do you want to meet?",
+    options:[
+      {v:"Travel buddy", th:"เพื่อนสายเที่ยว"},
+      {v:"Chat buddy", th:"เพื่อนคุยได้ทุกเรื่อง"},
+      {v:"Gaming buddy", th:"เพื่อนเล่นเกม"},
+      {v:"Activity buddy", th:"เพื่อนสายกิจกรรม"},
+    ]},
+  { id:"q15", type:"radio", max:1, num:"ข้อ 15 · Q15", noscore:true, optional:true,
+    title:"คุณอยากได้อะไรจาก \u201cบ้าน\u201d นี้มากที่สุด?", hint:"What would you most like from this home?",
+    options:[
+      {v:"New friends", th:"เพื่อนใหม่"},
+      {v:"Safe space", th:"เซฟโซน"},
+      {v:"Community", th:"คอมมูนิตี้"},
+      {v:"Fun activities", th:"กิจกรรมสนุกๆ"},
+      {v:"Shared interests", th:"คนที่มีความสนใจเหมือนกัน"},
+      {v:"Mentor", th:"พี่ที่คอยดูแล"},
+      {v:"Campus connections", th:"Connection ในมหาลัย"},
+    ]},
+  { id:"q16", type:"text", noscore:true, optional:true, num:"ข้อ 16 · Q16",
+    title:"มีอะไรที่อยากบอกพี่สโมสรไหม 🌷", hint:"Any message for SMO? 🌷" },
+];
+
+/* ============================================================
+   RENDER QUESTIONS
+============================================================ */
+function renderQuestions(){
+  const root = document.getElementById('questions');
+  QUESTIONS.forEach(q=>{
+    const card = document.createElement('div'); card.className='q'; card.id='card_'+q.id;
+    let counter = (q.type==='checkbox') ? `<span class="counter" id="cnt_${q.id}">0 / ${q.max}</span>` : '';
+    let star = (q.optional || q.noscore) ? '' : ' *';
+    let inner = `${counter}<div class="qnum">${q.num}${q.type==='checkbox'?'':' '}</div>
+      <div class="qtitle">${q.title}${star}</div><div class="qhint">${q.hint}</div>`;
+    if(q.type==='text'){
+      inner += `<div class="field"><textarea id="${q.id}" placeholder="พิมพ์ข้อความถึงพี่ๆ ได้เลย…"></textarea></div>`;
+    }else{
+      inner += `<div class="opts">`;
+      q.options.forEach((o,i)=>{
+        const inputType = q.type==='checkbox'?'checkbox':'radio';
+        inner += `<label class="opt ${q.type}" data-q="${q.id}">
+          <input type="${inputType}" name="${q.id}" value="${o.v.replace(/"/g,'&quot;')}" onchange="onPick('${q.id}')">
+          <span class="mark"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" stroke="#1a1330" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="label">${o.v}<small>${o.th}</small></span></label>`;
+      });
+      inner += `</div>`;
+    }
+    inner += `<div class="err" id="err_${q.id}">⚠️ ข้อนี้ต้องเลือกอย่างน้อย 1 ข้อ</div>`;
+    card.innerHTML = inner;
+    root.appendChild(card);
+  });
+}
+
+function onPick(qid){
+  const q = QUESTIONS.find(x=>x.id===qid);
+  document.getElementById('err_'+qid)?.classList.remove('show');
+  if(q.type!=='checkbox') return;
+  const checks = [...document.querySelectorAll(`input[name="${qid}"]`)];
+  const sel = checks.filter(c=>c.checked).length;
+  document.getElementById('cnt_'+qid).textContent = `${sel} / ${q.max}`;
+  checks.forEach(c=>{
+    const lock = !c.checked && sel>=q.max;
+    c.disabled = lock;
+    c.closest('.opt').classList.toggle('locked', lock);
+  });
+}
+
+/* ============================================================
+   SUBMIT + SCORE
+============================================================ */
+function getChecked(qid){ return [...document.querySelectorAll(`input[name="${qid}"]:checked`)].map(c=>c.value); }
+
+function submitForm(){
+  let ok = true;
+  const name = val('f_name'), nick = val('f_nick');
+  if(!name || !nick) ok=false;
+
+  const answers = {};
+  QUESTIONS.forEach(q=>{
+    if(q.type==='text'){ answers[q.id]=val(q.id); return; }
+    const picked = getChecked(q.id);
+    answers[q.id]=picked;
+    if(!q.optional && !q.noscore && picked.length===0){
+      ok=false; document.getElementById('err_'+q.id).classList.add('show');
+    }
+  });
+
+  document.getElementById('formErr').classList.toggle('show', !ok);
+  if(!ok){ window.scrollTo({top:0,behavior:'smooth'}); return; }
+
+  // score
+  const scores = {mars:0,supernova:0,polaris:0,venus:0,saturn:0};
+  QUESTIONS.forEach(q=>{
+    if(q.noscore || q.type==='text') return;
+    (answers[q.id]||[]).forEach(picked=>{
+      const opt = q.options.find(o=>o.v===picked);
+      if(opt && opt.score) for(const h in opt.score) scores[h]+=opt.score[h];
+    });
+  });
+
+  // winner: highest, tie-break by Q11 then Q10 then order
+  const q11 = (answers.q11||[])[0], q10 = (answers.q10||[])[0];
+  const tieHouse = houseFromOption(q11) || houseFromOption(q10);
+  let winner = HOUSE_KEYS[0];
+  HOUSE_KEYS.forEach(h=>{
+    if(scores[h] > scores[winner]) winner=h;
+    else if(scores[h]===scores[winner] && h===tieHouse) winner=h;
+  });
+
+  const record = {
+    ts: new Date().toISOString(),
+    name, nick, major:val('f_major'), ig:val('f_ig'), phone:val('f_phone'),
+    answers, scores, house:winner
+  };
+  saveRecord(record);
+  showResult(record);
+}
+function houseFromOption(v){
+  if(!v) return null;
+  for(const q of QUESTIONS){ const o=(q.options||[]).find(o=>o.v===v); if(o&&o.score) return Object.keys(o.score)[0]; }
+  return null;
+}
+function val(id){ return (document.getElementById(id).value||'').trim(); }
+
+/* ============================================================
+   RESULT SCREEN
+============================================================ */
+function showResult(rec){
+  const h = HOUSES[rec.house];
+  const max = Math.max(...HOUSE_KEYS.map(k=>rec.scores[k]),1);
+  let bars = HOUSE_KEYS.sort((a,b)=>rec.scores[b]-rec.scores[a]).map(k=>{
+    const pct = Math.round(rec.scores[k]/max*100);
+    return `<div class="bar-row">
+      <span class="bar-name" style="color:${HOUSES[k].hex}">${HOUSES[k].emoji} ${HOUSES[k].name}</span>
+      <span class="bar-track"><span class="bar-fill" data-pct="${pct}" style="background:${HOUSES[k].hex}"></span></span>
+      <span class="bar-val">${rec.scores[k]}</span></div>`;
+  }).join('');
+
+  document.getElementById('resultInner').innerHTML = `
+    <div class="planet" style="background:radial-gradient(circle at 35% 30%, ${h.hex}, #2a1f3d 90%);box-shadow:0 0 70px -10px ${h.hex}">${h.emoji}</div>
+    <div class="res-tag">Your house is</div>
+    <div class="res-house" style="color:${h.hex}">${h.name}</div>
+    <div class="res-desc">${h.desc}</div>
+    <div class="bars">${bars}</div>
+    <div class="res-note">บันทึกคำตอบเรียบร้อยแล้ว 💫 เดี๋ยวพี่ๆ จะติดต่อกลับไปนะ<br>“ทุกดวงดาวมีพื้นที่ของตัวเองเสมอ”</div>`;
+  go('result');
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.pct+'%'),200);
+}
+
+/* ============================================================
+   STORAGE  (localStorage; falls back to memory if blocked)
+============================================================ */
+const KEY='fyo_submissions';
+let memStore=[];
+function saveRecord(r){
+  const all=loadRecords(); all.push(r);
+  try{ localStorage.setItem(KEY, JSON.stringify(all)); }catch(e){ memStore=all; }
+}
+function loadRecords(){
+  try{ const s=localStorage.getItem(KEY); return s?JSON.parse(s):(memStore||[]); }
+  catch(e){ return memStore||[]; }
+}
+function clearRecords(){
+  if(!confirm('ลบคำตอบทั้งหมด? กู้คืนไม่ได้นะ')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){} memStore=[]; renderAdmin();
+}
+
+/* ============================================================
+   ADMIN
+============================================================ */
+let adminUnlocked=false;
+let sortKey='ts', sortDir=-1;
+
+function openAdmin(){ go('admin'); renderAdmin(); }
+function renderAdmin(){
+  const root=document.getElementById('adminInner');
+  if(!adminUnlocked){
+    root.innerHTML=`<div class="admin gate">
+      <div class="lock">🔒</div>
+      <h2 style="font-family:var(--display)">Admin Access</h2>
+      <p class="admin-sub">หน้านี้สำหรับพี่สโมเท่านั้น เข้าผ่านลิงก์ลับเท่านั้นนะ</p>
+      <p style="margin-top:18px"><a href="#" onclick="go('welcome');return false" style="color:var(--muted)">← กลับหน้าฟอร์ม</a></p>
+    </div>`; return;
+  }
+  const data=loadRecords();
+  const counts={}; HOUSE_KEYS.forEach(k=>counts[k]=0); data.forEach(d=>counts[d.house]++);
+  const stats=`<div class="stat-grid">
+    <div class="stat"><div class="n">${data.length}</div><div class="l">ทั้งหมด</div></div>`+
+    HOUSE_KEYS.map(k=>`<div class="stat"><div class="n" style="color:${HOUSES[k].hex}">${counts[k]}</div><div class="l">${HOUSES[k].emoji} ${HOUSES[k].name}</div></div>`).join('')+`</div>`;
+
+  let rows;
+  if(data.length===0){ rows=`<div class="empty">ยังไม่มีคำตอบเข้ามา 🌙</div>`; }
+  else{
+    const sorted=[...data].sort((a,b)=>{
+      let x=a[sortKey], y=b[sortKey];
+      if(sortKey==='house'){x=a.house;y=b.house;}
+      return (x>y?1:x<y?-1:0)*sortDir;
+    });
+    rows=`<div class="table-scroll"><table>
+      <thead><tr>
+        <th onclick="setSort('ts')">เวลา</th>
+        <th onclick="setSort('nick')">ชื่อเล่น</th>
+        <th onclick="setSort('name')">ชื่อ-สกุล</th>
+        <th>สาขา</th><th>IG</th><th>เบอร์</th>
+        <th onclick="setSort('house')">บ้าน</th>
+        <th>คะแนน 5 บ้าน</th>
+        <th>คำตอบ Q6</th><th>Q7</th><th>Q8</th><th>Q9</th>
+        <th>Q10 / Q11</th><th>เพื่อน (Q14)</th><th>อยากได้ (Q15)</th><th>ข้อความ (Q16)</th>
+      </tr></thead><tbody>`;
+    sorted.forEach(d=>{
+      const sc=HOUSE_KEYS.map(k=>`${HOUSES[k].emoji}${d.scores[k]}`).join(' · ');
+      const a=d.answers;
+      rows+=`<tr>
+        <td class="ans">${fmtTime(d.ts)}</td>
+        <td><b>${esc(d.nick)}</b></td>
+        <td>${esc(d.name)}</td>
+        <td class="ans">${esc(d.major||'-')}</td>
+        <td class="ans">${esc(d.ig||'-')}</td>
+        <td class="ans">${esc(d.phone||'-')}</td>
+        <td><span class="chip" style="background:${HOUSES[d.house].hex}">${HOUSES[d.house].emoji} ${HOUSES[d.house].name}</span></td>
+        <td class="ans">${sc}</td>
+        <td class="ans">${listOf(a.q6)}</td>
+        <td class="ans">${listOf(a.q7)}</td>
+        <td class="ans">${listOf(a.q8)}</td>
+        <td class="ans">${listOf(a.q9)}</td>
+        <td class="ans">${listOf(a.q10)}<br>${listOf(a.q11)}</td>
+        <td class="ans">${listOf(a.q14)}</td>
+        <td class="ans">${listOf(a.q15)}</td>
+        <td class="ans">${esc(a.q16||'-')}</td>
+      </tr>`;
+    });
+    rows+=`</tbody></table></div>`;
+  }
+
+  root.innerHTML=`<div class="admin">
+    <h2>📡 SMO Dashboard</h2>
+    <p class="admin-sub">คำตอบของน้องๆ ทั้งหมด — เห็นเฉพาะพี่สโมที่เข้าผ่านลิงก์ลับ</p>
+    <div class="toolbar">
+      <span class="pill" onclick="exportCSV()">⬇️ Export CSV</span>
+      <span class="pill" onclick="renderAdmin()">🔄 Refresh</span>
+      <span class="pill" onclick="go('welcome')">← หน้าฟอร์ม</span>
+      <span class="pill danger" onclick="clearRecords()">🗑️ ล้างข้อมูล</span>
+    </div>
+    ${stats}${rows}</div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=1;} renderAdmin(); }
+function listOf(arr){ if(!arr) return '-'; if(!Array.isArray(arr)) arr=[arr]; return arr.length?arr.map(esc).join(', '):'-'; }
+function fmtTime(iso){ const d=new Date(iso); return d.toLocaleString('th-TH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function exportCSV(){
+  const data=loadRecords(); if(!data.length){ alert('ยังไม่มีข้อมูล'); return; }
+  const head=['เวลา','ชื่อเล่น','ชื่อ-สกุล','สาขา','IG','เบอร์','บ้านที่ได้',
+    ...HOUSE_KEYS.map(k=>'คะแนน '+HOUSES[k].name),
+    'Q6','Q7','Q8','Q9','Q10','Q11','Q14','Q15','Q16'];
+  const rows=data.map(d=>{
+    const a=d.answers;
+    return [fmtTime(d.ts),d.nick,d.name,d.major,d.ig,d.phone,HOUSES[d.house].name,
+      ...HOUSE_KEYS.map(k=>d.scores[k]),
+      j(a.q6),j(a.q7),j(a.q8),j(a.q9),j(a.q10),j(a.q11),j(a.q14),j(a.q15),(a.q16||'')];
+  });
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${String(c==null?'':c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(blob); const link=document.createElement('a');
+  link.href=u; link.download='find-your-orbit.csv'; link.click(); URL.revokeObjectURL(u);
+}
+function j(a){ if(!a) return ''; if(!Array.isArray(a)) a=[a]; return a.join(' | '); }
+
+/* ============================================================
+   NAV  +  ADMIN ROUTE DETECTION
+   ----------------------------------------------------------
+   เข้าหน้า admin ได้ 2 ทาง (origin เดียวกัน → เห็นข้อมูลชุดเดียวกัน):
+     1) ต่อท้าย URL ด้วย ?password     →  /SMO.html?password   ← ที่นายท่านเลือก
+     2) วางไฟล์ในโฟลเดอร์ /password/   →  /password/SMO.html   ← bonus เผื่ออยากใช้
+============================================================ */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function isAdminRoute(){
+  return /(^|[?&])password($|[=&])/i.test(location.search)   // ?password
+      || /\/password(\/|$)/i.test(location.pathname);        // /password/...
+}
+function checkRoute(){
+  if(isAdminRoute()){ adminUnlocked = true; openAdmin(); }
+}
+
+renderQuestions();
+checkRoute();
+</script>
+</body>
+</html>
